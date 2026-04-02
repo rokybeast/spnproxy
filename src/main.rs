@@ -7,7 +7,7 @@ mod spotify;
 
 use actix_cors::Cors;
 use actix_web::{web, App, HttpServer};
-use std::sync::Arc;
+
 use tracing_subscriber::EnvFilter;
 
 use config::Config;
@@ -27,8 +27,8 @@ async fn main() -> std::io::Result<()> {
     let allowed_origins = config.allowed_origins.clone();
     let rate_limit_rpm = config.rate_limit_rpm;
 
-    let spotify_client = Arc::new(SpotifyClient::new(&config));
-    let rate_limiter = Arc::new(create_rate_limiter(rate_limit_rpm));
+    let spotify_client = web::Data::new(SpotifyClient::new(&config));
+    let rate_limiter = web::Data::from(create_rate_limiter(rate_limit_rpm));
 
     tracing::info!("Starting server on port {port}");
 
@@ -49,8 +49,8 @@ async fn main() -> std::io::Result<()> {
         App::new()
             .wrap(SecurityHeaders)
             .wrap(cors)
-            .app_data(web::Data::new(spotify_client.clone()))
-            .app_data(web::Data::new(rate_limiter.clone()))
+            .app_data(spotify_client.clone())
+            .app_data(rate_limiter.clone())
             .configure(routes::configure)
     })
     .bind(("0.0.0.0", port))?

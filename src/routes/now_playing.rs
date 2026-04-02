@@ -1,5 +1,5 @@
 use actix_web::{get, web, HttpRequest, HttpResponse};
-use std::sync::Arc;
+
 
 use crate::errors::AppError;
 use crate::middleware::KeyedRateLimiter;
@@ -16,8 +16,8 @@ fn extract_ip(req: &HttpRequest) -> std::net::IpAddr {
 #[get("/nowplaying")]
 pub async fn now_playing(
     req: HttpRequest,
-    spotify: web::Data<Arc<SpotifyClient>>,
-    limiter: web::Data<Arc<KeyedRateLimiter>>,
+    spotify: web::Data<SpotifyClient>,
+    limiter: web::Data<KeyedRateLimiter>,
 ) -> Result<HttpResponse, AppError> {
     let ip = extract_ip(&req);
     if limiter.check_key(&ip).is_err() {
